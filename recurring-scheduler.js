@@ -4,8 +4,8 @@
   const read=()=>{try{const value=JSON.parse(localStorage.getItem(scheduleKey));return Array.isArray(value)?value:[];}catch{return [];}};
   const write=list=>{localStorage.setItem(scheduleKey,JSON.stringify(list));window.dispatchEvent(new CustomEvent('folio-recurring-changed',{detail:list}));};
   const dateKey=date=>`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
-  const formatDate=value=>new Date(`${value}T12:00:00`).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
-  const money=value=>`Nrs ${new Intl.NumberFormat('en-IN',{maximumFractionDigits:2,minimumFractionDigits:2}).format(value)}`;
+  const formatDate=value=>window.FolioCalendar?FolioCalendar.formatDate(value,'long'):new Date(`${value}T12:00:00`).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  const money=value=>window.FolioFormat?FolioFormat.money(value):`Nrs\u00a0${new Intl.NumberFormat('en-IN',{maximumFractionDigits:2,minimumFractionDigits:2}).format(value)}`;
   function nextOccurrence(item,key){
     const current=new Date(`${key}T12:00:00`),monthDay=Number(item.monthDay)||current.getDate();
     if(item.frequency==='weekly')current.setDate(current.getDate()+7);
@@ -20,10 +20,10 @@
   }
   function appendFinanceTransaction(finance,item,due){
     if(!Array.isArray(finance.transactions))finance.transactions=[];
-    if(!Array.isArray(finance.budgets))finance.budgets=[{category:'Food & dining',limit:650},{category:'Shopping',limit:400},{category:'Transport',limit:250}];
+    if(!Array.isArray(finance.budgets))finance.budgets=[];
     const transactionId=`recurring-${item.id}-${due}`;
     if(finance.transactions.some(tx=>tx.id===transactionId))return false;
-    finance.transactions.unshift({id:transactionId,name:item.name,amount:Number(item.amount),type:item.type,category:item.category,date:due,recurringId:item.id,recurringDueDate:due});return true;
+    finance.transactions.unshift({id:transactionId,name:item.name,amount:Number(item.amount),type:item.type,category:item.category,date:due,recurringId:item.id,recurringDueDate:due,...(item.paymentAccountId?{paymentAccountId:item.paymentAccountId,paymentAccountName:item.paymentAccountName||''}:{})});return true;
   }
   function storeFinanceTransaction(item,due){
     let finance={};try{finance=JSON.parse(localStorage.getItem(dataKey))||{};}catch{}

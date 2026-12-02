@@ -1,7 +1,7 @@
 const $ = id => document.getElementById(id);
-const money = value => `Nrs ${new Intl.NumberFormat('en-IN',{maximumFractionDigits:2,minimumFractionDigits:2}).format(value)}`;
+const money = value => window.FolioFormat ? FolioFormat.money(value) : `Nrs\u00a0${new Intl.NumberFormat('en-IN',{maximumFractionDigits:2,minimumFractionDigits:2}).format(value)}`;
 const labels = {today:'Today',yesterday:'Yesterday',week:'One week',month:'This month',threeMonths:'Three months',sixMonths:'Six months',year:'One year',all:'All time'};
-const icons = {'Food & dining':'◒',Shopping:'◇',Transport:'↗',Housing:'⌂',Entertainment:'♫',Health:'✚',Salary:'↙',Other:'◈'};
+const icons = {'Food & dining':'◒',Shopping:'◇',Transport:'↗',Housing:'⌂',Entertainment:'♫',Health:'✚',Salary:'↙','Account transfer':'⇄','Credit card payment':'⇄','Wallet top-up':'⇄','Savings transfer':'⇄',Transfer:'⇄',Other:'◈'};
 const today = new Date();
 const todayStart = new Date(today.getFullYear(),today.getMonth(),today.getDate());
 let finance = {};
@@ -23,8 +23,8 @@ function getRange(mode){
   return {start:new Date(first.getFullYear(),first.getMonth(),1),end:new Date(todayStart.getFullYear(),todayStart.getMonth(),todayStart.getDate()+1)};
 }
 function selectedTransactions(mode){const range=getRange(mode);return transactions.filter(tx=>{const date=txDate(tx.date);return !Number.isNaN(date.getTime())&&date>=range.start&&date<range.end;});}
-function totals(list){return list.reduce((out,tx)=>{const amount=Number(tx.amount)||0;out[tx.type==='income'?'income':'expense']+=amount;return out;},{income:0,expense:0});}
-function setTheme(theme){document.documentElement.dataset.theme=theme;const dark=theme==='dark';$('themeIcon').textContent=dark?'☀':'☾';$('themeToggle').setAttribute('aria-label',dark?'Turn on light mode':'Turn on dark mode');$('themeToggle').title=dark?'Turn on light mode':'Turn on dark mode';document.querySelector('meta[name="theme-color"]').content=dark?'#171b18':'#f5f6f2';}
+function totals(list){return list.reduce((out,tx)=>{const amount=Number(tx.amount)||0;if(tx.type==='income')out.income+=amount;else if(tx.type==='expense')out.expense+=amount;return out;},{income:0,expense:0});}
+function setTheme(theme){document.documentElement.dataset.theme=theme;const dark=theme==='dark';if(window.FolioIcons)FolioIcons.setThemeIcon($('themeIcon'),dark);else $('themeIcon').textContent=dark?'☀':'☾';$('themeToggle').setAttribute('aria-label',dark?'Turn on light mode':'Turn on dark mode');$('themeToggle').title=dark?'Turn on light mode':'Turn on dark mode';document.querySelector('meta[name="theme-color"]').content=dark?'#0f1311':'#f6f7f5';}
 function makeBuckets(mode){
   const range=getRange(mode),buckets=[];
   if(mode==='today'||mode==='yesterday')return [{start:range.start,end:range.end,label:labels[mode]}];
@@ -34,12 +34,12 @@ function makeBuckets(mode){
   }
   if(mode==='month'){
     const days=Math.max(1,Math.ceil((range.end-range.start)/86400000)),count=Math.min(6,days);
-    for(let index=0;index<count;index++){const offset=Math.floor(index*days/count),endOffset=Math.floor((index+1)*days/count);const start=new Date(range.start.getFullYear(),range.start.getMonth(),range.start.getDate()+offset),end=new Date(range.start.getFullYear(),range.start.getMonth(),range.start.getDate()+Math.max(offset+1,endOffset));buckets.push({start,end,label:start.toLocaleDateString('en-US',{month:'short',day:'numeric'})});}
+    for(let index=0;index<count;index++){const offset=Math.floor(index*days/count),endOffset=Math.floor((index+1)*days/count);const start=new Date(range.start.getFullYear(),range.start.getMonth(),range.start.getDate()+offset),end=new Date(range.start.getFullYear(),range.start.getMonth(),range.start.getDate()+Math.max(offset+1,endOffset));buckets.push({start,end,label:window.FolioCalendar?FolioCalendar.formatDate(start,'short'):start.toLocaleDateString('en-US',{month:'short',day:'numeric'})});}
     return buckets;
   }
   const count=mode==='threeMonths'?3:mode==='sixMonths'?6:mode==='year'?12:Math.min(12,Math.max(1,(today.getFullYear()-range.start.getFullYear())*12+today.getMonth()-range.start.getMonth()+1));
   const startMonth=mode==='all'?new Date(today.getFullYear(),today.getMonth()-count+1,1):range.start;
-  for(let index=0;index<count;index++){const start=new Date(startMonth.getFullYear(),startMonth.getMonth()+index,1);buckets.push({start,end:new Date(start.getFullYear(),start.getMonth()+1,1),label:start.toLocaleDateString('en-US',{month:'short',year:count>6?'2-digit':undefined})});}
+  for(let index=0;index<count;index++){const start=new Date(startMonth.getFullYear(),startMonth.getMonth()+index,1);buckets.push({start,end:new Date(start.getFullYear(),start.getMonth()+1,1),label:window.FolioCalendar?FolioCalendar.formatDate(start,count>6?'monthShort':'month'):start.toLocaleDateString('en-US',{month:'short',year:count>6?'2-digit':undefined})});}
   return buckets;
 }
 function renderCashflow(){
@@ -48,13 +48,13 @@ function renderCashflow(){
   $('cashflowIncome').textContent=money(sum.income);$('cashflowExpenses').textContent=money(sum.expense);$('cashflowNet').textContent=money(net);$('cashflowNet').classList.toggle('negative-value',net<0);$('cashflowNetNote').textContent=net<0?'Expenses exceed income':'Income minus expenses';
   $('cashflowEmpty').hidden=list.length>0;
   const buckets=makeBuckets(mode).map(bucket=>({...bucket,income:0,expense:0}));
-  for(const tx of list){const date=txDate(tx.date),bucket=buckets.find(item=>date>=item.start&&date<item.end);if(bucket)bucket[tx.type==='income'?'income':'expense']+=Number(tx.amount)||0;}
+  for(const tx of list){const date=txDate(tx.date),bucket=buckets.find(item=>date>=item.start&&date<item.end);if(bucket&&(tx.type==='income'||tx.type==='expense'))bucket[tx.type]+=Number(tx.amount)||0;}
   const maximum=Math.max(1,...buckets.flatMap(bucket=>[bucket.income,bucket.expense]));
   const chart=$('cashflowChart');chart.innerHTML='';chart.setAttribute('aria-label',`${buckets.length} time periods. Income ${money(sum.income)} and expenses ${money(sum.expense)}.`);
   buckets.forEach(bucket=>{const group=document.createElement('div');group.className='cashflow-bar-group';group.innerHTML=`<div class="cashflow-bars"><i class="cashflow-bar income-bar" style="height:${bucket.income?Math.max(2,bucket.income/maximum*100):0}%" title="Income ${money(bucket.income)}"></i><i class="cashflow-bar expense-bar" style="height:${bucket.expense?Math.max(2,bucket.expense/maximum*100):0}%" title="Expenses ${money(bucket.expense)}"></i></div><span class="cashflow-bar-label"></span>`;group.querySelector('.cashflow-bar-label').textContent=bucket.label;chart.appendChild(group);});
   const host=$('cashflowActivity');host.innerHTML='';const recent=[...list].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
   if(!recent.length){host.innerHTML='<p class="analytics-empty">No transactions recorded in this period.</p>';}
-  for(const tx of recent){const row=document.createElement('div');row.className='cashflow-activity-row';const info=document.createElement('div');info.className='cashflow-activity-info';const icon=document.createElement('span');icon.className=`tx-icon ${tx.type==='income'?'income':''}`;icon.textContent=icons[tx.category]||icons.Other;const copy=document.createElement('span');copy.className='cashflow-activity-copy';const name=document.createElement('strong');name.textContent=tx.name;const meta=document.createElement('small');meta.textContent=`${tx.category} · ${txDate(tx.date).toLocaleDateString('en-US',{month:'short',day:'numeric'})}`;copy.append(name,meta);info.append(icon,copy);const amount=document.createElement('strong');amount.className=`cashflow-activity-amount ${tx.type==='income'?'income':''}`;amount.textContent=`${tx.type==='income'?'+':'−'}${money(Number(tx.amount)||0)}`;row.append(info,amount);host.appendChild(row);}
+  for(const tx of recent){const row=document.createElement('div');row.className='cashflow-activity-row';const info=document.createElement('div');info.className='cashflow-activity-info';const icon=document.createElement('span');icon.className=`tx-icon ${tx.type==='income'?'income':''}`;if(window.FolioIcons)icon.innerHTML=FolioIcons.category(tx.category,tx.type,15);else icon.textContent=tx.type==='transfer'?'⇄':(icons[tx.category]||icons.Other);const copy=document.createElement('span');copy.className='cashflow-activity-copy';const name=document.createElement('strong');name.textContent=tx.name;const meta=document.createElement('small');meta.textContent=`${tx.category} · ${window.FolioCalendar?FolioCalendar.formatDate(tx.date,'short'):txDate(tx.date).toLocaleDateString('en-US',{month:'short',day:'numeric'})}`;copy.append(name,meta);info.append(icon,copy);const amount=document.createElement('strong');amount.className=`cashflow-activity-amount ${tx.type==='income'?'income':''}`;amount.textContent=`${tx.type==='income'?'+':tx.type==='transfer'?'⇄ ':'−'}${money(Number(tx.amount)||0)}`;row.append(info,amount);host.appendChild(row);}
   $('cashflowActivityNote').textContent=`${list.length} ${list.length===1?'transaction':'transactions'} included in this summary.`;
 }
 function comparisonRange(mode,startValue,endValue){
@@ -70,7 +70,7 @@ function comparisonRange(mode,startValue,endValue){
   if(mode==='previousSixMonths')return {start:shiftMonth(-11),end:shiftMonth(-5),label:'Previous 6 months'};
   if(mode==='year')return {start:shiftMonth(-11),end:tomorrow,label:'Last 1 year'};
   if(mode==='previousYear')return {start:shiftMonth(-23),end:shiftMonth(-11),label:'Previous 1 year'};
-  if(mode==='custom'&&startValue&&endValue){const start=new Date(`${startValue}T00:00:00`),endDate=new Date(`${endValue}T00:00:00`);if(!Number.isNaN(start.getTime())&&!Number.isNaN(endDate.getTime())&&endDate>=start){const end=new Date(endDate.getFullYear(),endDate.getMonth(),endDate.getDate()+1);return {start,end,label:`${startValue} to ${endValue}`};}}
+  if(mode==='custom'&&startValue&&endValue){const start=new Date(`${startValue}T00:00:00`),endDate=new Date(`${endValue}T00:00:00`);if(!Number.isNaN(start.getTime())&&!Number.isNaN(endDate.getTime())&&endDate>=start){const end=new Date(endDate.getFullYear(),endDate.getMonth(),endDate.getDate()+1);const rangeText=window.FolioCalendar?`${FolioCalendar.formatDate(startValue,'short')} to ${FolioCalendar.formatDate(endValue,'long')}`:`${startValue} to ${endValue}`;return {start,end,label:rangeText};}}
   return null;
 }
 function compareMetricCard(label,a,b,periodA,periodB,lowerIsBetter=false){
@@ -125,11 +125,11 @@ function renderReporting(){
   $('reportRangeTitle').textContent=labels[mode];$('reportIncome').textContent=money(sum.income);$('reportExpenses').textContent=money(sum.expense);$('reportNet').textContent=money(net);$('reportNet').classList.toggle('negative-value',net<0);$('reportSavingsRate').textContent=`${sum.income?Math.round(net/sum.income*100):0}% savings rate`;
   const categories=new Map();for(const tx of list){if(tx.type==='expense'){const name=tx.category||'Other';categories.set(name,(categories.get(name)||0)+(Number(tx.amount)||0));}}
   const categoryList=[...categories.entries()].sort((a,b)=>b[1]-a[1]),maxCategory=Math.max(1,...categoryList.map(item=>item[1]));const categoryHost=$('reportCategories');categoryHost.innerHTML='';$('reportCategoryEmpty').hidden=categoryList.length>0;
-  categoryList.forEach(([name,amount])=>{const row=document.createElement('div');row.className='report-category-row';row.innerHTML=`<div class="report-category-head"><span class="report-category-name"><i class="budget-emoji">${icons[name]||icons.Other}</i><strong></strong></span><strong>${money(amount)}</strong></div><div class="goal-progress-track"><div class="goal-progress-fill" style="width:${amount/maxCategory*100}%"></div></div>`;row.querySelector('.report-category-name strong').textContent=name;categoryHost.appendChild(row);});
+  categoryList.forEach(([name,amount])=>{const row=document.createElement('div');row.className='report-category-row';row.innerHTML=`<div class="report-category-head"><span class="report-category-name"><i class="budget-emoji">${window.FolioIcons?FolioIcons.category(name,'expense',14):(icons[name]||icons.Other)}</i><strong></strong></span><strong>${money(amount)}</strong></div><div class="goal-progress-track"><div class="goal-progress-fill" style="width:${amount/maxCategory*100}%"></div></div>`;row.querySelector('.report-category-name strong').textContent=name;categoryHost.appendChild(row);});
   const expenses=list.filter(tx=>tx.type==='expense'),largest=expenses.reduce((best,tx)=>Number(tx.amount)>Number(best?.amount||0)?tx:best,null);
   $('reportTransactionCount').textContent=list.length;$('reportLargestExpense').textContent=largest?`${largest.name} · ${money(Number(largest.amount)||0)}`:'—';$('reportAverageExpense').textContent=money(expenses.length?sum.expense/expenses.length:0);$('reportTransactionCaption').textContent=`${list.length} recorded ${list.length===1?'transaction':'transactions'} for ${labels[mode].toLowerCase()}.`;$('reportRowCount').textContent=`${list.length} ${list.length===1?'record':'records'}`;
   const tbody=$('reportRows');tbody.innerHTML='';$('reportEmpty').hidden=list.length>0;
-  [...list].sort((a,b)=>b.date.localeCompare(a.date)).forEach(tx=>{const row=document.createElement('tr'),name=document.createElement('td'),category=document.createElement('td'),date=document.createElement('td'),amount=document.createElement('td');name.innerHTML=`<span class="report-tx-name"><i class="tx-icon ${tx.type==='income'?'income':''}">${icons[tx.category]||icons.Other}</i></span>`;name.querySelector('.report-tx-name').append(document.createTextNode(tx.name));category.textContent=tx.category||'Other';const parsed=txDate(tx.date);date.textContent=Number.isNaN(parsed.getTime())?'':parsed.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});amount.className=`tx-amount align-right ${tx.type==='income'?'income':''}`;amount.textContent=`${tx.type==='income'?'+':'−'}${money(Number(tx.amount)||0)}`;row.append(name,category,date,amount);tbody.appendChild(row);});
+  [...list].sort((a,b)=>b.date.localeCompare(a.date)).forEach(tx=>{const row=document.createElement('tr'),name=document.createElement('td'),category=document.createElement('td'),date=document.createElement('td'),amount=document.createElement('td');name.innerHTML=`<span class="report-tx-name"><i class="tx-icon ${tx.type==='income'?'income':''}">${window.FolioIcons?FolioIcons.category(tx.category,tx.type,14):(tx.type==='transfer'?'⇄':(icons[tx.category]||icons.Other))}</i></span>`;name.querySelector('.report-tx-name').append(document.createTextNode(tx.name));category.textContent=tx.category||'Other';const parsed=txDate(tx.date);date.textContent=Number.isNaN(parsed.getTime())?'':(window.FolioCalendar?FolioCalendar.formatDate(tx.date,'long'):parsed.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}));amount.className=`tx-amount align-right ${tx.type==='income'?'income':''}`;amount.textContent=`${tx.type==='income'?'+':tx.type==='transfer'?'⇄ ':'−'}${money(Number(tx.amount)||0)}`;row.append(name,category,date,amount);tbody.appendChild(row);});
 }
 function exportReport(){
   const mode=$('reportPeriod').value,list=[...selectedTransactions(mode)].sort((a,b)=>a.date.localeCompare(b.date));
@@ -144,6 +144,7 @@ if(document.body.dataset.analyticsPage==='cashflow'){$('cashflowPeriod').addEven
 if(document.body.dataset.analyticsPage==='reporting'){
   $('comparePeriodA').value='month';$('comparePeriodB').value='previousMonth';
   $('reportPeriod').addEventListener('change',renderReporting);$('exportReport').addEventListener('click',exportReport);
+  $('printReport')?.addEventListener('click',()=>window.print());
   for(const suffix of ['A','B']){
     const period=$(`comparePeriod${suffix}`),custom=$(`compareCustom${suffix}`);
     period.addEventListener('change',()=>{custom.hidden=period.value!=='custom';renderCompareData();});
@@ -155,4 +156,6 @@ if(document.body.dataset.analyticsPage==='reporting'){
 function setMobileMenu(open){$('sidebar').classList.toggle('open',open);$('mobileBackdrop').hidden=!open;$('mobileMenu').setAttribute('aria-expanded',String(open));}
 $('mobileMenu').addEventListener('click',()=>setMobileMenu(!$('sidebar').classList.contains('open')));$('mobileBackdrop').addEventListener('click',()=>setMobileMenu(false));document.addEventListener('keydown',event=>{if(event.key==='Escape')setMobileMenu(false);});
 document.querySelectorAll('.main-nav > .nav-link,.nav-sublink').forEach(link=>link.addEventListener('click',()=>setMobileMenu(false)));
-window.addEventListener('folio-finance-updated',event=>{finance=event.detail||{};transactions=Array.isArray(finance.transactions)?finance.transactions:[];if(document.body.dataset.analyticsPage==='cashflow')renderCashflow();if(document.body.dataset.analyticsPage==='reporting'){renderReporting();renderCompareData();}});
+const refreshAnalytics=()=>{if(document.body.dataset.analyticsPage==='cashflow')renderCashflow();if(document.body.dataset.analyticsPage==='reporting'){renderReporting();renderCompareData();}};
+window.addEventListener('folio-finance-updated',event=>{finance=event.detail||{};transactions=Array.isArray(finance.transactions)?finance.transactions:[];refreshAnalytics();});
+window.addEventListener('folio-preferences-updated',refreshAnalytics);

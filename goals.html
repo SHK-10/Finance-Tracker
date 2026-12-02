@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f6f2">
-  <script>try{if(localStorage.getItem('folio-theme')==='dark'){document.documentElement.dataset.theme='dark';document.querySelector('meta[name="theme-color"]').content='#171b18'}}catch{}</script>
-  <style>html{background:#f6f7f4}html[data-theme="dark"]{background:#171b18}</style>
+  <meta name="theme-color" content="#f6f7f5">
+  <script>try{if(localStorage.getItem('folio-theme')==='dark'){document.documentElement.dataset.theme='dark';document.querySelector('meta[name="theme-color"]').content='#0f1311'}}catch{}</script>
+  <style>html{background:#f6f7f5}html[data-theme="dark"]{background:#0f1311}</style>
   <title>Financial plan — Folio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261202-v5">
 </head>
 <body>
   <div class="app-shell">
@@ -19,40 +19,194 @@
       <div class="workspace-label">YOUR WORKSPACE</div>
       <nav class="main-nav" aria-label="Main navigation">
         <a class="nav-link" href="index.html#overview"><span class="nav-icon">◫</span>Overview</a>
-        <a class="nav-link" href="transactions.html"><span class="nav-icon">↕</span>Transactions</a>
+        <a class="nav-link" href="transactions.html"><span class="nav-icon">↕</span>Transactions</a><a class="nav-link" href="finance-accounts.html"><span class="nav-icon">▣</span>Money accounts</a>
         <a class="nav-link" href="budgets.html"><span class="nav-icon">◉</span>Budgets</a>
         <a class="nav-link active" href="goals.html" aria-current="page"><span class="nav-icon">◎</span>Financial plan</a>
         <a class="nav-link" href="reminders.html"><span class="nav-icon">♧</span>Reminders</a><a class="nav-link" href="recurring.html"><span class="nav-icon">⟳</span>Recurring transactions</a><a class="nav-link" href="net-worth.html"><span class="nav-icon">⌂</span>Net worth</a>
         <details class="nav-group"><summary class="nav-link"><span class="nav-icon">⌁</span>Analytics <span class="nav-caret">⌄</span></summary><div class="nav-children"><a class="nav-sublink" href="cashflow.html">Cash flow</a><a class="nav-sublink" href="reporting.html">Reporting</a></div></details>
-        <a class="nav-link" href="debt-tracker.html"><span class="nav-icon">↘</span>EMI and loan tracker</a><a class="nav-link" href="calculators.html"><span class="nav-icon">⌗</span>Calculator</a>
+        <a class="nav-link" href="debt-tracker.html"><span class="nav-icon">↘</span>EMI and loan tracker</a><a class="nav-link" href="calculators.html"><span class="nav-icon">⌗</span>Calculator</a><a class="nav-link" href="settings.html"><span class="nav-icon">⚙</span>Settings</a>
       </nav>
-      <div class="sidebar-bottom">
-        <div class="upgrade-card"><div class="upgrade-symbol">✳</div><strong>Small steps add up</strong><p>Keep your next milestone in sight.</p><a class="upgrade-btn" href="index.html#overview">Back to overview <span>↗</span></a></div>
-        <button class="profile" id="accountSwitcherButton" type="button" aria-label="Switch account"><span class="avatar">A</span><span class="profile-copy"><strong>Alex Morgan</strong><small id="activeAccountName">Personal account</small></span><span class="profile-menu">⌄</span></button>
-      </div>
     </aside>
     <button class="mobile-nav-backdrop" id="mobileBackdrop" type="button" aria-label="Close navigation" hidden></button>
     <main class="main-content goals-page">
-      <header class="topbar"><button class="mobile-menu" id="mobileMenu" aria-label="Open menu" aria-expanded="false">☰</button><div class="breadcrumb"><a href="index.html#overview">Workspace</a> <span>/</span> <strong>Financial plan</strong></div><div class="topbar-actions"><span class="today" id="todayLabel"></span><button class="theme-toggle" id="themeToggle" type="button" aria-label="Turn on dark mode" title="Turn on dark mode"><span id="themeIcon" aria-hidden="true">☾</span></button><button class="avatar top-avatar" aria-label="Profile">A</button></div></header>
+      <header class="topbar"><button class="mobile-menu" id="mobileMenu" aria-label="Open menu" aria-expanded="false">☰</button><div class="breadcrumb"><a href="index.html#overview">Workspace</a> <span>/</span> <strong>Financial plan</strong></div><div class="topbar-actions"><span class="today" id="todayLabel"></span><button class="theme-toggle" id="themeToggle" type="button" aria-label="Turn on dark mode" title="Turn on dark mode"><span id="themeIcon" aria-hidden="true">☾</span></button><button class="avatar top-avatar" aria-label="Profile"></button></div></header>
       <section class="welcome-row goals-welcome"><div><div class="eyebrow"><span class="live-dot"></span> YOUR PLANS, IN PROGRESS</div><h1>Financial plan</h1><p class="subtitle">Build a stronger financial foundation, one milestone at a time.</p></div><button class="primary-btn" id="createGoalButton" type="button"><span>＋</span> Create a goal</button></section>
+
       <section class="goal-summary-grid" aria-label="Financial plan summary">
-        <article class="goal-summary-card"><span class="mini-label">TOTAL SAVED</span><strong id="totalSaved">Nrs 0.00</strong><small id="goalCount">Across 1 goal</small></article>
-        <article class="goal-summary-card"><span class="mini-label">AVERAGE MONTHLY SAVINGS</span><strong id="monthlySavingsRate">Nrs 0.00</strong><small>Based on recent recorded transactions</small></article>
-        <article class="goal-summary-card"><span class="mini-label">GOALS IN PROGRESS</span><strong id="activeGoalCount">1</strong><small>Keep your next milestone close</small></article>
+        <article class="goal-summary-card">
+          <span class="mini-label">TOTAL SAVED</span>
+          <strong id="totalSaved">Nrs 0.00</strong>
+          <small id="goalCount">Across 0 goals</small>
+          <div class="goal-progress-track goal-summary-progress" id="totalProgressWrap" hidden><div class="goal-progress-fill" id="totalProgressFill" style="width:0%"></div></div>
+        </article>
+        <article class="goal-summary-card">
+          <span class="mini-label">MONTHLY SAVINGS PACE</span>
+          <strong id="monthlySavingsRate">Nrs 0.00</strong>
+          <small id="monthlyAllocationSummary">Based on recent recorded transactions</small>
+        </article>
+        <article class="goal-summary-card">
+          <span class="mini-label">GOALS IN PROGRESS</span>
+          <strong id="activeGoalCount">0</strong>
+          <small id="completedGoalCount">Keep your next milestone close</small>
+        </article>
       </section>
-      
-      <section class="suggested-goals-section"><div class="goal-section-heading"><div><h2>Goals for a stronger financial future</h2><p>Choose a next step or create a goal that fits your plans.</p></div></div><div class="suggested-goals-grid" id="suggestedGoals"></div></section>
-      <section class="goal-list-section"><div class="goal-section-heading"><div><h2>Your financial goals</h2><p>Progress and estimated dates update as your savings change.</p></div><a class="text-link" href="transactions.html">Add transactions <span>→</span></a></div><div id="goalList" class="goal-grid"></div></section>
+
+      <section class="panel emergency-plan-panel" id="emergencyPlanPanel" hidden>
+        <div class="panel-heading">
+          <div>
+            <h2>Emergency fund settings</h2>
+            <p id="emergencyBasisSummary">Configure your safety buffer coverage and monthly payday check-in.</p>
+          </div>
+          <span id="emergencyStatusBadge" class="emergency-fund-status neutral">Needs target</span>
+        </div>
+        <div class="emergency-plan-controls">
+          <div class="emergency-plan-control">
+            <label for="emergencyTargetBasis">Target calculation</label>
+            <select id="emergencyTargetBasis" class="select-control">
+              <option value="income">Based on monthly income</option>
+              <option value="expenses">Based on monthly expenses</option>
+              <option value="custom">Custom target amount</option>
+            </select>
+          </div>
+          <div class="emergency-plan-control" id="emergencyMonthsWrap">
+            <label for="emergencyCoverageMonths">Months of coverage</label>
+            <select id="emergencyCoverageMonths" class="select-control">
+              <option value="3">3 months</option>
+              <option value="6" selected>6 months</option>
+              <option value="9">9 months</option>
+              <option value="12">12 months</option>
+            </select>
+          </div>
+          <div class="emergency-plan-control">
+            <label for="emergencySalaryDay">Payday check-in reminder</label>
+            <select id="emergencySalaryDay" class="select-control">
+              <option value="0">Off</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <div id="goalsSections" class="goals-sections">
+        <section class="goal-list-section">
+          <div class="goal-section-heading">
+            <div>
+              <h2>Your financial goals</h2>
+              <p>Progress, target pace, and contribution history update automatically.</p>
+            </div>
+            <div class="goal-section-controls">
+              <div class="goal-filter-tabs" role="tablist" aria-label="Filter goals">
+                <button type="button" class="goal-filter-tab active" data-goal-filter="all">All</button>
+                <button type="button" class="goal-filter-tab" data-goal-filter="active">In progress</button>
+                <button type="button" class="goal-filter-tab" data-goal-filter="completed">Completed</button>
+              </div>
+              <a class="text-link" href="transactions.html">Transactions <span>→</span></a>
+            </div>
+          </div>
+          <div id="goalList" class="goal-grid"></div>
+          <div id="goalEmptyState" class="goal-empty-card" hidden>
+            <strong id="goalEmptyTitle">No active goals yet</strong>
+            <p id="goalEmptyText">Pick a recommended milestone or create a custom goal to start tracking savings from your money accounts.</p>
+            <button type="button" class="secondary-btn" id="emptyCreateGoalButton">＋ Create custom goal</button>
+          </div>
+        </section>
+
+        <section class="suggested-goals-section" id="suggestedGoalsSection">
+          <div class="goal-section-heading">
+            <div>
+              <h2>Goals for a stronger financial future</h2>
+              <p id="suggestedGoalsSubtitle">Start with core safety (Emergency fund, Health &amp; Life insurance) before investments and custom goals.</p>
+            </div>
+          </div>
+          <div class="suggested-goals-grid" id="suggestedGoals"></div>
+        </section>
+      </div>
+
       <footer class="footer"><span>Made for a more mindful money life.</span><span>Folio <span class="brand-dot">●</span></span></footer>
     </main>
   </div>
-  <dialog id="goalDialog" class="modal goal-dialog"><form id="goalForm"><div class="modal-heading"><div><div class="eyebrow" id="goalDialogEyebrow">YOUR NEXT MILESTONE</div><h2 id="goalDialogTitle">Create a financial goal</h2></div><button type="button" class="close-btn" data-goal-close aria-label="Close">×</button></div><input type="hidden" id="goalId"><label class="field-label" for="goalName">Goal name</label><input id="goalName" class="input" maxlength="40" placeholder="e.g. New laptop" required><label class="field-label" for="goalType">Goal type</label><select id="goalType" class="input"><option value="emergency">Emergency fund</option><option value="debt">Pay off high-interest debt</option><option value="retirement">Retirement / investing</option><option value="home">Home</option><option value="vehicle">Vehicle</option><option value="education">Education</option><option value="health">Health protection</option><option value="business">Business</option><option value="travel">Travel</option><option value="custom">Custom goal</option></select><div class="field hidden" id="emergencyRangeField"><label class="field-label" for="emergencyRange">Emergency fund recommendation</label><select id="emergencyRange" class="input"><option value="3">3 months of essential expenses</option><option value="6">6 months of essential expenses</option></select></div><div class="form-row"><div class="field"><label class="field-label" for="goalTarget">Target amount</label><div class="amount-input"><span>Nrs</span><input id="goalTarget" type="number" min="1" step="1" placeholder="150000" required></div></div><div class="field"><label class="field-label" for="goalCurrent">Already saved</label><div class="amount-input"><span>Nrs</span><input id="goalCurrent" type="number" min="0" step="1" placeholder="0" value="0" required></div></div></div><button class="primary-btn modal-submit" type="submit">Save goal <span>→</span></button></form></dialog>
-  <dialog id="contributionDialog" class="modal"><form id="contributionForm"><div class="modal-heading"><div><div class="eyebrow">UPDATE YOUR SAVINGS</div><h2 id="contributionTitle">Add to your savings</h2></div><button type="button" class="close-btn" data-goal-close aria-label="Close">×</button></div><input type="hidden" id="contributionGoalId"><label class="field-label" id="contributionAmountLabel" for="contributionAmount">Amount to add</label><div class="amount-input"><span>Nrs</span><input id="contributionAmount" type="number" min="0.01" step="0.01" placeholder="1000" required></div><p id="contributionError" class="contribution-error" role="alert" hidden></p><button class="primary-btn modal-submit" id="contributionSubmit" type="submit">Add savings <span>→</span></button></form></dialog>
+
+  <dialog id="goalDialog" class="modal goal-dialog">
+    <form id="goalForm">
+      <div class="modal-heading">
+        <div><div class="eyebrow" id="goalDialogEyebrow">YOUR NEXT MILESTONE</div><h2 id="goalDialogTitle">Create a financial goal</h2></div>
+        <button type="button" class="close-btn" data-goal-close aria-label="Close">×</button>
+      </div>
+      <input type="hidden" id="goalId">
+      <label class="field-label" for="goalName">Goal name</label>
+      <input id="goalName" class="input" maxlength="40" placeholder="e.g. New laptop" required>
+      <div class="form-row">
+        <div class="field">
+          <label class="field-label" for="goalType">Goal type</label>
+          <select id="goalType" class="input">
+            <option value="emergency">Emergency fund</option>
+            <option value="health">Health insurance</option>
+            <option value="life">Life insurance</option>
+            <option value="debt">Pay off high-interest debt</option>
+            <option value="retirement">Retirement / investing</option>
+            <option value="home">Home</option>
+            <option value="vehicle">Vehicle</option>
+            <option value="education">Education</option>
+            <option value="business">Business</option>
+            <option value="travel">Travel</option>
+            <option value="custom">Custom goal</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="goalPriority">Priority</label>
+          <select id="goalPriority" class="input">
+            <option value="high">High priority</option>
+            <option value="medium" selected>Medium</option>
+            <option value="low">Low</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label class="field-label" id="goalTargetLabel" for="goalTarget">Target amount</label>
+          <div class="amount-input"><span>Nrs</span><input id="goalTarget" type="number" min="0" step="0.01" placeholder="150000"></div>
+          <small id="emergencyTargetHint" class="goal-target-hint" hidden>Automatically calculated from your Emergency fund settings above.</small>
+        </div>
+        <div class="field">
+          <label class="field-label" for="goalCurrent">Already saved</label>
+          <div class="amount-input"><span>Nrs</span><input id="goalCurrent" type="number" min="0" step="1" placeholder="0" value="0" required></div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label class="field-label" for="goalMonthlyContribution">Planned monthly saving <small>optional</small></label>
+          <div class="amount-input"><span>Nrs</span><input id="goalMonthlyContribution" type="number" min="0" step="0.01" placeholder="e.g. 5000"></div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="goalTargetDate">Target month <small>optional</small></label>
+          <input id="goalTargetDate" class="input" type="month">
+        </div>
+      </div>
+      <small class="goal-target-hint">Setting a planned monthly amount or target month lets Folio track whether you are on pace.</small>
+      <button class="primary-btn modal-submit" type="submit">Save goal <span>→</span></button>
+    </form>
+  </dialog>
+
+  <dialog id="contributionDialog" class="modal">
+    <form id="contributionForm">
+      <div class="modal-heading"><div><div class="eyebrow">UPDATE YOUR SAVINGS</div><h2 id="contributionTitle">Add to your savings</h2></div><button type="button" class="close-btn" data-goal-close aria-label="Close">×</button></div>
+      <input type="hidden" id="contributionGoalId">
+      <label class="field-label" id="contributionAmountLabel" for="contributionAmount">Amount to add</label>
+      <div class="amount-input"><span>Nrs</span><input id="contributionAmount" type="number" min="0.01" step="0.01" placeholder="1000" required></div>
+      <div id="contributionPaymentAccountField">
+        <label class="field-label gap-top" for="contributionPaymentAccount">Paid from / deposited to</label>
+        <select id="contributionPaymentAccount" class="input"></select>
+        <small id="contributionPaymentHint" class="account-local-note">Choose the account used for this goal contribution.</small>
+      </div>
+      <p id="contributionError" class="contribution-error" role="alert" hidden></p>
+      <button class="primary-btn modal-submit" id="contributionSubmit" type="submit">Add savings <span>→</span></button>
+    </form>
+  </dialog>
+
   <dialog id="accountDialog" class="modal account-modal"><div class="modal-heading"><div><div class="eyebrow">YOUR WORKSPACE</div><h2>Switch account</h2><p class="account-modal-copy">Keep personal and family finances in separate profiles.</p></div><button type="button" class="close-btn" data-account-close aria-label="Close">×</button></div><div id="accountList" class="account-list"></div><form id="createAccountForm" class="create-account-form"><label class="field-label" for="newAccountName">Create another account</label><div class="create-account-row"><input class="input" id="newAccountName" maxlength="32" placeholder="e.g. Travel fund" required><button class="secondary-btn" type="submit">＋ Create</button></div></form><p class="account-local-note">Profiles are saved in this browser on this device.</p></dialog>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="supabase-storage.js"></script><script src="account-data.js"></script><script src="recurring-scheduler.js"></script>
-  <script src="reminder-scheduler.js"></script>
-  <script src="goals.js"></script>
-  <script src="account-switcher.js"></script>
-  <script src="navigation-motion.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="supabase-storage.js?v=20261202-v5"></script><script src="account-data.js?v=20261202-v5"></script><script src="recurring-scheduler.js?v=20261202-v5"></script>
+  <script src="reminder-scheduler.js?v=20261202-v5"></script>
+  <script src="goals.js?v=20261202-goals-v2"></script>
+  <script src="account-switcher.js?v=20261202-v5"></script>
+  <script src="navigation-motion.js?v=20261202-v5"></script>
 </body>
 </html>

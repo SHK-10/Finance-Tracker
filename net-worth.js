@@ -4,8 +4,9 @@
   const financeKey = window.FolioAccounts?.dataKey ? FolioAccounts.dataKey() : 'folio-accounts';
   
   const formatMoney = (val) => {
+    if (window.FolioFormat) return FolioFormat.money(val);
     const amount = Number(val) || 0;
-    return `Nrs ${new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount)}`;
+    return `Nrs ${new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount)}`;
   };
 
   const labels = {
@@ -32,13 +33,16 @@
   const applyTheme = theme => {
     document.documentElement.dataset.theme = theme;
     const dark = theme === 'dark';
-    if ($('themeIcon')) $('themeIcon').textContent = dark ? '☀' : '☾';
+    if ($('themeIcon')) {
+      if (window.FolioIcons) FolioIcons.setThemeIcon($('themeIcon'), dark);
+      else $('themeIcon').textContent = dark ? '☀' : '☾';
+    }
     if ($('themeToggle')) {
       $('themeToggle').setAttribute('aria-label', dark ? 'Turn on light mode' : 'Turn on dark mode');
       $('themeToggle').title = dark ? 'Turn on light mode' : 'Turn on dark mode';
     }
     const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.content = dark ? '#171b18' : '#f5f6f2';
+    if (metaTheme) metaTheme.content = dark ? '#0f1311' : '#f6f7f5';
   };
 
   applyTheme(localStorage.getItem('folio-theme') === 'dark' ? 'dark' : 'light');
@@ -55,7 +59,8 @@
     const liability = api?.isLiability ? api.isLiability(item) : false;
     const icon = document.createElement('span');
     icon.className = `net-worth-item-icon ${liability ? 'liability' : ''}`;
-    icon.textContent = liability ? '−' : '+';
+    if (window.FolioIcons) icon.innerHTML = FolioIcons.svg(liability ? 'minus' : 'plus', 15);
+    else icon.textContent = liability ? '−' : '+';
     icon.setAttribute('aria-hidden', 'true');
 
     const details = document.createElement('span');
@@ -136,7 +141,8 @@
     if ($('netWorthLoans')) $('netWorthLoans').textContent = formatMoney(totals.loans);
 
     const transactionEntry = totals.transactionFlow !== 0 ? 1 : 0;
-    const assetEntryCount = assets.length + transactionEntry;
+    const moneyAccountEntry = (totals.moneyAccountOpeningBalance || 0) !== 0 ? 1 : 0;
+    const assetEntryCount = assets.length + transactionEntry + moneyAccountEntry;
     if ($('netWorthAssetCount')) $('netWorthAssetCount').textContent = `${assetEntryCount} ${assetEntryCount === 1 ? 'item' : 'items'}`;
     const trackedLoanRows = trackedLoans.filter(loan => Number(loan.currentBalance) > 0);
     const liabilityCount = loans.length + trackedLoanRows.length;
@@ -146,12 +152,42 @@
     const loanHost = $('netWorthLoansList');
     const assetRows = assets.map(renderItem);
 
+    if (moneyAccountEntry) {
+      const row = document.createElement('article');
+      row.className = 'net-worth-item net-worth-transaction-entry';
+      const icon = document.createElement('span');
+      icon.className = 'net-worth-item-icon';
+      if (window.FolioIcons) icon.innerHTML = FolioIcons.svg('accounts', 15);
+      else icon.textContent = '▣';
+      icon.setAttribute('aria-hidden', 'true');
+      const details = document.createElement('span');
+      details.className = 'net-worth-item-details';
+      const name = document.createElement('strong');
+      name.textContent = 'Money accounts (opening balances)';
+      const description = document.createElement('small');
+      description.textContent = 'Combined opening balances across your accounts';
+      details.append(name, description);
+      const amount = document.createElement('strong');
+      amount.className = 'net-worth-item-amount';
+      amount.textContent = formatMoney(totals.moneyAccountOpeningBalance);
+      const actions = document.createElement('span');
+      actions.className = 'net-worth-item-actions';
+      const manage = document.createElement('a');
+      manage.className = 'secondary-btn';
+      manage.href = 'finance-accounts.html';
+      manage.textContent = 'Manage';
+      actions.append(manage);
+      row.append(icon, details, amount, actions);
+      assetRows.push(row);
+    }
+
     if (transactionEntry) {
       const row = document.createElement('article');
       row.className = 'net-worth-item net-worth-transaction-entry';
       const icon = document.createElement('span');
       icon.className = 'net-worth-item-icon';
-      icon.textContent = '↕';
+      if (window.FolioIcons) icon.innerHTML = FolioIcons.svg('transactions', 15);
+      else icon.textContent = '↕';
       icon.setAttribute('aria-hidden', 'true');
       const details = document.createElement('span');
       details.className = 'net-worth-item-details';
@@ -173,8 +209,74 @@
     if ($('netWorthLoansEmpty')) $('netWorthLoansEmpty').hidden = liabilityCount > 0;
 
     if (api?.recordSnapshot) api.recordSnapshot(data);
+    renderTrendChart();
     renderHistory();
     renderComparison();
+  }
+
+  function renderTrendChart() {
+    const svg = $('netWorthTrendChart');
+    const tooltip = $('netWorthTrendTooltip');
+    const empty = $('netWorthTrendEmpty');
+    if (!svg) return;
+    const history = (api?.readHistory ? api.readHistory() : []).slice().sort((a, b) => a.date.localeCompare(b.date));
+    svg.replaceChildren();
+    if (tooltip) tooltip.hidden = true;
+    if (!history.length) {
+      if (empty) empty.hidden = false;
+      return;
+    }
+    if (empty) empty.hidden = history.length > 1;
+    const width = 680, height = 210, padL = 64, padR = 18, padT = 16, padB = 28;
+    const plotW = width - padL - padR, plotH = height - padT - padB;
+    const values = history.flatMap(s => [Number(s.netWorth) || 0, Number(s.assets) || 0, Number(s.liabilities) || 0]);
+    let minVal = Math.min(0, ...values), maxVal = Math.max(100, ...values);
+    if (maxVal === minVal) maxVal = minVal + 100;
+    const xAt = idx => history.length === 1 ? padL + plotW / 2 : padL + (idx / (history.length - 1)) * plotW;
+    const yAt = val => padT + (1 - (val - minVal) / (maxVal - minVal)) * plotH;
+    const ns = 'http://www.w3.org/2000/svg';
+    const el = (tag, attrs = {}) => {
+      const node = document.createElementNS(ns, tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+      return node;
+    };
+
+    for (let i = 0; i <= 4; i++) {
+      const val = minVal + ((maxVal - minVal) * i) / 4;
+      const y = yAt(val);
+      svg.append(el('line', { x1: padL, y1: y, x2: width - padR, y2: y, stroke: 'var(--line)', 'stroke-width': 1 }));
+      const label = el('text', { x: padL - 8, y: y + 3, 'text-anchor': 'end', fill: 'var(--muted)', 'font-size': 10 });
+      label.textContent = window.FolioFormat ? FolioFormat.shortMoney(val) : Math.round(val);
+      svg.append(label);
+    }
+
+    const linePath = (key) => history.map((s, idx) => `${idx === 0 ? 'M' : 'L'}${xAt(idx).toFixed(1)},${yAt(Number(s[key]) || 0).toFixed(1)}`).join(' ');
+    if (history.length > 1) {
+      const areaD = `${linePath('netWorth')} L${xAt(history.length - 1).toFixed(1)},${yAt(minVal).toFixed(1)} L${xAt(0).toFixed(1)},${yAt(minVal).toFixed(1)} Z`;
+      svg.append(el('path', { d: areaD, fill: 'var(--green)', opacity: 0.1 }));
+      svg.append(el('path', { d: linePath('assets'), fill: 'none', stroke: '#7ca88b', 'stroke-width': 1.6, 'stroke-dasharray': '4 3' }));
+      svg.append(el('path', { d: linePath('liabilities'), fill: 'none', stroke: '#cf7859', 'stroke-width': 1.6, 'stroke-dasharray': '4 3' }));
+      svg.append(el('path', { d: linePath('netWorth'), fill: 'none', stroke: 'var(--green)', 'stroke-width': 2.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+    }
+
+    const step = Math.max(1, Math.ceil(history.length / 6));
+    history.forEach((snap, idx) => {
+      const cx = xAt(idx), cy = yAt(Number(snap.netWorth) || 0);
+      if (idx === 0 || idx === history.length - 1 || idx % step === 0) {
+        const xLabel = el('text', { x: cx, y: height - 6, 'text-anchor': 'middle', fill: 'var(--muted)', 'font-size': 10 });
+        xLabel.textContent = snap.date.slice(5);
+        svg.append(xLabel);
+      }
+      const dot = el('circle', { cx, cy, r: history.length === 1 ? 5 : 3.5, fill: 'var(--green)', stroke: 'var(--paper)', 'stroke-width': 1.5, style: 'cursor:pointer' });
+      const showTip = () => {
+        if (!tooltip) return;
+        tooltip.textContent = `${snap.date} · Net worth ${formatMoney(snap.netWorth)} (Assets ${formatMoney(snap.assets)} · Liabilities ${formatMoney(snap.liabilities)})`;
+        tooltip.hidden = false;
+      };
+      dot.addEventListener('mouseenter', showTip);
+      dot.addEventListener('click', showTip);
+      svg.append(dot);
+    });
   }
 
   function dateForPeriod(mode, dateValue) {
@@ -370,13 +472,20 @@
     if (api?.read) data = api.read();
     render();
   });
+  window.addEventListener('folio-net-worth-history-updated', () => {
+    renderTrendChart();
+    renderHistory();
+    renderComparison();
+  });
+  window.addEventListener('folio-preferences-updated', render);
   window.addEventListener('folio-debts-updated', render);
   window.addEventListener('folio-finance-updated', render);
+  window.addEventListener('folio-money-accounts-changed', render);
   window.addEventListener('storage', event => {
     if (api?.key && event.key === api.key) {
       if (api.read) data = api.read();
       render();
-    } else if (event.key === financeKey) {
+    } else if (event.key === financeKey || (api?.moneyAccountsKey && event.key === api.moneyAccountsKey)) {
       render();
     } else if (api?.debtKey && event.key === api.debtKey) {
       render();

@@ -20,10 +20,17 @@
     if(leaving)return;
     leaving=true;
     let navigationStarted=false;
-    const navigate=()=>{
+    const doNavigate=()=>{
       if(navigationStarted)return;
       navigationStarted=true;
       window.location.assign(destination.href);
+    };
+    const navigate=()=>{
+      if(window.FolioCloudSync?.flush){
+        Promise.race([window.FolioCloudSync.flush(),new Promise(r=>window.setTimeout(r,900))]).then(doNavigate,doNavigate);
+        return;
+      }
+      doNavigate();
     };
     const animation=content.animate(
       [{transform:'translateY(0)'},{transform:'translateY(-4px)'}],

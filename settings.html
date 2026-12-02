@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f6f7f5">
+  <script>try{if(localStorage.getItem('folio-theme')==='dark'){document.documentElement.dataset.theme='dark';document.querySelector('meta[name="theme-color"]').content='#0f1311'}}catch{}</script>
+  <style>html{background:#f6f7f5}html[data-theme="dark"]{background:#0f1311}</style>
+  <title>Settings — Folio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css?v=20261202-v5">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="index.html#overview"><span class="brand-mark">f</span><span>folio<span class="brand-dot">.</span></span></a><div class="workspace-label">YOUR WORKSPACE</div>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="nav-link" href="index.html#overview"><span class="nav-icon">◫</span>Overview</a>
+        <a class="nav-link" href="transactions.html"><span class="nav-icon">↕</span>Transactions</a>
+        <a class="nav-link" href="finance-accounts.html"><span class="nav-icon">▣</span>Money accounts</a>
+        <a class="nav-link" href="budgets.html"><span class="nav-icon">◉</span>Budgets</a>
+        <a class="nav-link" href="goals.html"><span class="nav-icon">◎</span>Financial plan</a>
+        <a class="nav-link" href="reminders.html"><span class="nav-icon">♧</span>Reminders</a>
+        <a class="nav-link" href="recurring.html"><span class="nav-icon">⟳</span>Recurring transactions</a>
+        <a class="nav-link" href="net-worth.html"><span class="nav-icon">⌂</span>Net worth</a>
+        <details class="nav-group"><summary class="nav-link"><span class="nav-icon">⌁</span>Analytics <span class="nav-caret">⌄</span></summary><div class="nav-children"><a class="nav-sublink" href="cashflow.html">Cash flow</a><a class="nav-sublink" href="reporting.html">Reporting</a></div></details>
+        <a class="nav-link" href="debt-tracker.html"><span class="nav-icon">↘</span>EMI and loan tracker</a>
+        <a class="nav-link" href="calculators.html"><span class="nav-icon">⌗</span>Calculator</a>
+        <a class="nav-link active" href="settings.html" aria-current="page"><span class="nav-icon">⚙</span>Settings</a>
+      </nav>
+    </aside>
+    <button class="mobile-nav-backdrop" id="mobileBackdrop" type="button" aria-label="Close navigation" hidden></button>
+    <main class="main-content settings-page">
+      <header class="topbar"><button class="mobile-menu" id="mobileMenu" aria-label="Open menu" aria-expanded="false">☰</button><div class="breadcrumb"><a href="index.html#overview">Workspace</a><span>/</span><strong>Settings</strong></div><div class="topbar-actions"><span class="today" id="todayLabel"></span><button class="theme-toggle" id="themeToggle" type="button" aria-label="Turn on dark mode" title="Turn on dark mode"><span id="themeIcon" aria-hidden="true">☾</span></button><button class="avatar top-avatar" aria-label="Profile"></button></div></header>
+      <section class="welcome-row"><div><div class="eyebrow"><span class="live-dot"></span> PREFERENCES &amp; SECURITY</div><h1>Settings</h1><p class="subtitle">Organize preferences across General, Privacy, Account &amp; Security, Workspaces, and Backup.</p></div></section>
+
+      <section class="settings-layout" aria-label="Settings categories">
+        <nav class="panel settings-menu" aria-label="Settings categories" role="tablist">
+          <button type="button" class="settings-tab active" data-settings-tab="general" role="tab" aria-selected="true">
+            <span class="settings-tab-icon" data-tab-icon="settings" aria-hidden="true">⚙</span>
+            <span class="settings-tab-copy"><strong>General</strong><small>Currency, calendar &amp; theme</small></span>
+          </button>
+          <button type="button" class="settings-tab" data-settings-tab="privacy" role="tab" aria-selected="false">
+            <span class="settings-tab-icon" data-tab-icon="eyeOff" aria-hidden="true">◉</span>
+            <span class="settings-tab-copy"><strong>Privacy &amp; Stealth</strong><small>Hide balances &amp; amounts</small></span>
+          </button>
+          <button type="button" class="settings-tab" data-settings-tab="security" role="tab" aria-selected="false">
+            <span class="settings-tab-icon" data-tab-icon="shield" aria-hidden="true">◈</span>
+            <span class="settings-tab-copy"><strong>Account &amp; Security</strong><small>Profile &amp; login password</small></span>
+          </button>
+          <button type="button" class="settings-tab" data-settings-tab="workspaces" role="tab" aria-selected="false">
+            <span class="settings-tab-icon" data-tab-icon="users" aria-hidden="true">▣</span>
+            <span class="settings-tab-copy"><strong>Workspaces</strong><small>Profiles &amp; switcher</small></span>
+          </button>
+          <button type="button" class="settings-tab" data-settings-tab="backup" role="tab" aria-selected="false">
+            <span class="settings-tab-icon" data-tab-icon="database" aria-hidden="true">↓</span>
+            <span class="settings-tab-copy"><strong>Data &amp; Backup</strong><small>JSON export &amp; restore</small></span>
+          </button>
+        </nav>
+
+        <div class="settings-sections">
+          <!-- 1. General -->
+          <div class="settings-section" data-settings-panel="general" role="tabpanel">
+            <article class="panel settings-panel">
+              <div class="panel-heading"><div><h2>Currency &amp; calendar</h2><p>Applied across dashboards, budgets, accounts, and reports.</p></div></div>
+              <form id="currencyForm" class="settings-form">
+                <label class="field-label" for="currencyPreset">Currency</label>
+                <select id="currencyPreset" class="input">
+                  <option value="NPR">Nepalese Rupee (Nrs)</option>
+                  <option value="USD">US Dollar ($)</option>
+                  <option value="INR">Indian Rupee (₹)</option>
+                  <option value="EUR">Euro (€)</option>
+                  <option value="GBP">British Pound (£)</option>
+                  <option value="AUD">Australian Dollar (A$)</option>
+                  <option value="CUSTOM">Custom currency symbol</option>
+                </select>
+                <div class="form-row">
+                  <div class="field">
+                    <label class="field-label" for="currencySymbol">Symbol</label>
+                    <input id="currencySymbol" class="input" maxlength="8" required>
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="numberLocale">Number grouping</label>
+                    <select id="numberLocale" class="input">
+                      <option value="en-IN">South Asian (1,00,000.00)</option>
+                      <option value="en-US">International (100,000.00)</option>
+                    </select>
+                  </div>
+                </div>
+                <label class="field-label" for="calendarSystem">Calendar system</label>
+                <select id="calendarSystem" class="input">
+                  <option value="BS">Vikram Sambat (BS · Nepali calendar)</option>
+                  <option value="AD">Gregorian (AD)</option>
+                </select>
+                <p class="settings-preview">Preview: <strong id="currencyPreview">Nrs 1,25,000.00</strong> · <strong id="calendarPreview"></strong></p>
+                <p id="currencyStatus" class="settings-status" hidden></p>
+                <div class="settings-actions-row">
+                  <button class="primary-btn settings-submit" type="submit">Save preferences</button>
+                  <button class="secondary-btn settings-reset-btn" id="resetNepalDefaults" type="button">Reset to Nepal defaults (Nrs · BS)</button>
+                </div>
+              </form>
+            </article>
+
+            <article class="panel settings-panel">
+              <div class="panel-heading"><div><h2>Appearance</h2><p>Choose your preferred workspace theme.</p></div></div>
+              <div class="settings-theme-row">
+                <div class="settings-theme-tabs" role="group" aria-label="Color theme">
+                  <button type="button" class="goal-filter-tab" id="settingsThemeLight" data-theme-choice="light">Light mode</button>
+                  <button type="button" class="goal-filter-tab" id="settingsThemeDark" data-theme-choice="dark">Dark mode</button>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- 2. Privacy & Stealth -->
+          <div class="settings-section" data-settings-panel="privacy" role="tabpanel" hidden>
+            <article class="panel settings-panel">
+              <div class="panel-heading"><div><h2>Stealth mode</h2><p>Protect sensitive financial figures when browsing in public or sharing your screen.</p></div></div>
+              <label class="stealth-row" for="stealthModeToggle">
+                <span class="stealth-row-copy">
+                  <strong>Hide all balances &amp; amounts</strong>
+                  <small>Masks account balances, transactions, budgets, goal totals, loans, and net worth across every tab.</small>
+                </span>
+                <span class="stealth-switch">
+                  <input type="checkbox" id="stealthModeToggle" role="switch" aria-checked="false">
+                  <span class="stealth-slider" aria-hidden="true"></span>
+                </span>
+              </label>
+              <label class="stealth-row" for="stealthOnStartupToggle">
+                <span class="stealth-row-copy">
+                  <strong>Always start new sessions in Stealth Mode</strong>
+                  <small>Automatically masks balances whenever you open a new tab or window until you reveal them.</small>
+                </span>
+                <span class="stealth-switch">
+                  <input type="checkbox" id="stealthOnStartupToggle" role="switch" aria-checked="false">
+                  <span class="stealth-slider" aria-hidden="true"></span>
+                </span>
+              </label>
+              <div class="stealth-preview-card">
+                <div>
+                  <span class="mini-label">LIVE DISPLAY PREVIEW</span>
+                  <strong id="stealthPreviewAmount">Nrs 1,25,000.00</strong>
+                </div>
+                <span id="stealthPreviewBadge" class="budget-pace-pill ok">Visible</span>
+              </div>
+              <p id="stealthStatus" class="settings-status" hidden></p>
+              <p class="account-local-note">Tip: Press <kbd class="settings-kbd">Alt</kbd> + <kbd class="settings-kbd">S</kbd> or click the eye icon in the top bar anytime to hide or reveal amounts.</p>
+            </article>
+          </div>
+
+          <!-- 3. Account & Security -->
+          <div class="settings-section" data-settings-panel="security" role="tabpanel" hidden>
+            <div class="settings-subgrid">
+              <article class="panel settings-panel">
+                <div class="panel-heading"><div><h2>Profile</h2><p>Update the display name shown across Folio.</p></div></div>
+                <form id="profileForm" class="settings-form">
+                  <label class="field-label" for="profileName">Full name</label>
+                  <input id="profileName" class="input" maxlength="60" placeholder="Your name" required>
+                  <label class="field-label" for="profileEmail">Email address</label>
+                  <input id="profileEmail" class="input" type="email" readonly>
+                  <p id="profileStatus" class="settings-status" hidden></p>
+                  <button class="primary-btn settings-submit" type="submit">Save profile</button>
+                </form>
+              </article>
+
+              <article class="panel settings-panel">
+                <div class="panel-heading"><div><h2>Password</h2><p>Change your login password.</p></div></div>
+                <form id="passwordForm" class="settings-form">
+                  <label class="field-label" for="settingsNewPassword">New password</label>
+                  <input id="settingsNewPassword" class="input" type="password" minlength="8" placeholder="At least 8 characters" autocomplete="new-password" required>
+                  <label class="field-label" for="settingsConfirmPassword">Confirm new password</label>
+                  <input id="settingsConfirmPassword" class="input" type="password" minlength="8" placeholder="Type it again" autocomplete="new-password" required>
+                  <p id="passwordStatus" class="settings-status" hidden></p>
+                  <button class="primary-btn settings-submit" type="submit">Update password</button>
+                </form>
+              </article>
+            </div>
+
+            <article class="panel settings-panel">
+              <div class="panel-heading">
+                <div><h2>Cloud sync &amp; session</h2><p>Monitor cloud backup state or sign out of this browser session.</p></div>
+                <span id="settingsSyncBadge" class="budget-pace-pill ok">Checking…</span>
+              </div>
+              <p id="settingsSyncDetail" class="settings-sync-detail">Checking cloud sync connection…</p>
+              <div class="backup-actions">
+                <button id="settingsSyncNowBtn" class="secondary-btn" type="button">Sync pending changes</button>
+                <button id="settingsLogoutBtn" class="secondary-btn danger-outline-btn" type="button">Log out</button>
+              </div>
+              <p id="securitySessionStatus" class="settings-status" hidden></p>
+            </article>
+          </div>
+
+          <!-- 4. Workspaces -->
+          <div class="settings-section" data-settings-panel="workspaces" role="tabpanel" hidden>
+            <article class="panel settings-panel">
+              <div class="panel-heading"><div><h2>Workspaces</h2><p>Rename, switch, or delete custom workspace profiles.</p></div></div>
+              <div id="workspaceManagerList" class="workspace-manager-list"></div>
+              <form id="settingsCreateWorkspaceForm" class="create-account-form">
+                <label class="field-label" for="settingsNewWorkspaceName">Create workspace</label>
+                <div class="create-account-row">
+                  <input id="settingsNewWorkspaceName" class="input" maxlength="32" placeholder="e.g. Side business" required>
+                  <button class="secondary-btn" type="submit">＋ Create</button>
+                </div>
+              </form>
+            </article>
+          </div>
+
+          <!-- 5. Data & Backup -->
+          <div class="settings-section" data-settings-panel="backup" role="tabpanel" hidden>
+            <article class="panel settings-panel">
+              <div class="panel-heading"><div><h2>Backup &amp; restore</h2><p>Download a complete JSON snapshot of all your Folio workspaces, or restore from a backup file.</p></div></div>
+              <div class="backup-actions">
+                <button id="exportJsonBackup" class="primary-btn" type="button"><span>↓</span> Export JSON backup</button>
+                <label class="secondary-btn backup-import-label" for="importJsonBackup">↑ Restore from JSON<input id="importJsonBackup" type="file" accept=".json,application/json" hidden></label>
+              </div>
+              <p id="backupStatus" class="settings-status" hidden></p>
+            </article>
+
+            <article class="panel settings-panel settings-danger-panel">
+              <div class="panel-heading"><div><h2>Reset active workspace</h2><p>Clear all transactions, budgets, goals, reminders, accounts, and loans in <strong id="resetWorkspaceName">this workspace</strong> while keeping your workspace profile.</p></div></div>
+              <div class="backup-actions">
+                <button id="resetWorkspaceDataBtn" class="secondary-btn danger-outline-btn" type="button">Clear workspace data</button>
+              </div>
+              <p id="resetWorkspaceStatus" class="settings-status" hidden></p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer"><span>Made for a more mindful money life.</span><span>Folio <span class="brand-dot">●</span></span></footer>
+    </main>
+  </div>
+  <dialog id="accountDialog" class="modal account-modal"><div class="modal-heading"><div><div class="eyebrow">YOUR WORKSPACE</div><h2>Switch account</h2><p class="account-modal-copy">Keep personal and family finances in separate profiles.</p></div><button type="button" class="close-btn" data-account-close aria-label="Close">×</button></div><div id="accountList" class="account-list"></div><form id="createAccountForm" class="create-account-form"><label class="field-label" for="newAccountName">Create another account</label><div class="create-account-row"><input class="input" id="newAccountName" maxlength="32" placeholder="e.g. Travel fund" required><button class="secondary-btn" type="submit">＋ Create</button></div></form><p class="account-local-note">Profiles are saved in this browser on this device.</p></dialog>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="supabase-storage.js?v=20261202-v5"></script><script src="account-data.js?v=20261202-v5"></script><script src="recurring-scheduler.js?v=20261202-v5"></script><script src="reminder-scheduler.js?v=20261202-v5"></script><script src="settings.js?v=20261202-settings-nav-v3"></script><script src="account-switcher.js?v=20261202-v5"></script><script src="navigation-motion.js?v=20261202-v5"></script>
+</body>
+</html>

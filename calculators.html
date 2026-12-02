@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f6f2">
-  <script>try{if(localStorage.getItem('folio-theme')==='dark'){document.documentElement.dataset.theme='dark';document.querySelector('meta[name="theme-color"]').content='#171b18'}}catch{}</script>
-  <style>html{background:#f6f7f4}html[data-theme="dark"]{background:#171b18}</style>
+  <meta name="theme-color" content="#f6f7f5">
+  <script>try{if(localStorage.getItem('folio-theme')==='dark'){document.documentElement.dataset.theme='dark';document.querySelector('meta[name="theme-color"]').content='#0f1311'}}catch{}</script>
+  <style>html{background:#f6f7f5}html[data-theme="dark"]{background:#0f1311}</style>
   <title>Calculators — Folio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261202-v5">
 </head>
 <body>
   <div class="app-shell">
@@ -19,65 +19,249 @@
       <div class="workspace-label">YOUR WORKSPACE</div>
       <nav class="main-nav" aria-label="Main navigation">
         <a class="nav-link" href="index.html#overview"><span class="nav-icon">◫</span>Overview</a>
-        <a class="nav-link" href="transactions.html"><span class="nav-icon">↕</span>Transactions</a>
+        <a class="nav-link" href="transactions.html"><span class="nav-icon">↕</span>Transactions</a><a class="nav-link" href="finance-accounts.html"><span class="nav-icon">▣</span>Money accounts</a>
         <a class="nav-link" href="budgets.html"><span class="nav-icon">◉</span>Budgets</a>
         <a class="nav-link" href="goals.html"><span class="nav-icon">◎</span>Financial plan</a>
         <a class="nav-link" href="reminders.html"><span class="nav-icon">♧</span>Reminders</a><a class="nav-link" href="recurring.html"><span class="nav-icon">⟳</span>Recurring transactions</a><a class="nav-link" href="net-worth.html"><span class="nav-icon">⌂</span>Net worth</a>
         <details class="nav-group"><summary class="nav-link"><span class="nav-icon">⌁</span>Analytics <span class="nav-caret">⌄</span></summary><div class="nav-children"><a class="nav-sublink" href="cashflow.html">Cash flow</a><a class="nav-sublink" href="reporting.html">Reporting</a></div></details>
-        <a class="nav-link" href="debt-tracker.html"><span class="nav-icon">↘</span>EMI and loan tracker</a><a class="nav-link active" href="calculators.html"><span class="nav-icon">⌗</span>Calculator</a>
+        <a class="nav-link" href="debt-tracker.html"><span class="nav-icon">↘</span>EMI and loan tracker</a><a class="nav-link active" href="calculators.html"><span class="nav-icon">⌗</span>Calculator</a><a class="nav-link" href="settings.html"><span class="nav-icon">⚙</span>Settings</a>
       </nav>
-      <div class="sidebar-bottom">
-        <div class="upgrade-card"><div class="upgrade-symbol">✳</div><strong>A little more clarity</strong><p>Your money story, all in one place.</p><a class="upgrade-btn" href="index.html#overview">Back to overview <span>↗</span></a></div>
-        <button class="profile" id="accountSwitcherButton" type="button" aria-label="Switch account"><span class="avatar">A</span><span class="profile-copy"><strong>Alex Morgan</strong><small id="activeAccountName">Personal account</small></span><span class="profile-menu">⌄</span></button>
-      </div>
     </aside>
     <button class="mobile-nav-backdrop" id="mobileBackdrop" type="button" aria-label="Close navigation" hidden></button>
 
     <main class="main-content calculators-page">
-      <header class="topbar"><button class="mobile-menu" id="mobileMenu" aria-label="Open menu" aria-expanded="false">☰</button><div class="breadcrumb"><a href="index.html#overview">Workspace</a> <span>/</span> <strong>Calculators</strong></div><div class="topbar-actions"><span class="today" id="todayLabel"></span><button class="theme-toggle" id="themeToggle" type="button" aria-label="Turn on dark mode" title="Turn on dark mode"><span id="themeIcon" aria-hidden="true">☾</span></button><button class="avatar top-avatar" aria-label="Profile">A</button></div></header>
-      <section class="welcome-row"><div><div class="eyebrow"><span class="live-dot"></span> TOOLS FOR YOUR NEXT MOVE</div><h1>Financial calculators</h1><p class="subtitle">Explore loan payments and possible investment growth.</p></div></section>
+      <header class="topbar"><button class="mobile-menu" id="mobileMenu" aria-label="Open menu" aria-expanded="false">☰</button><div class="breadcrumb"><a href="index.html#overview">Workspace</a> <span>/</span> <strong>Calculators</strong></div><div class="topbar-actions"><span class="today" id="todayLabel"></span><button class="theme-toggle" id="themeToggle" type="button" aria-label="Turn on dark mode" title="Turn on dark mode"><span id="themeIcon" aria-hidden="true">☾</span></button><button class="avatar top-avatar" aria-label="Profile"></button></div></header>
+      <section class="welcome-row"><div><div class="eyebrow"><span class="live-dot"></span> TOOLS FOR YOUR NEXT MOVE</div><h1>Financial calculators</h1><p class="subtitle">Model loan repayments, compound growth, savings goals, and inflation.</p></div></section>
 
       <section class="calculator-grid" aria-label="Financial calculators">
+        <!-- 1. EMI & Prepayment Calculator -->
         <article class="panel calculator-panel" id="emiCalculator">
-          <div class="panel-heading"><div><div class="eyebrow">PLAN AHEAD</div><h2>EMI calculator</h2><p>Estimate your monthly loan payment.</p></div><span class="round-icon green-icon">⌗</span></div>
+          <div class="panel-heading"><div><div class="eyebrow">PLAN AHEAD</div><h2>EMI &amp; loan prepayment</h2><p>Estimate monthly payments, interest split, and prepayment savings.</p></div><span class="round-icon green-icon">⌗</span></div>
           <div class="calculator-fields">
-            <label class="calc-field"><span>Loan amount</span><div class="amount-input"><span>Nrs</span><input id="loanAmount" type="number" min="0" step="1000" value="2500000" inputmode="decimal"></div></label>
-            <label class="calc-field"><span>Annual interest rate</span><div class="suffix-input"><input id="loanRate" type="number" min="0" step="0.1" value="9.5" inputmode="decimal"><span>%</span></div></label>
-            <label class="calc-field"><span>Loan term</span><div class="suffix-input"><input id="loanYears" type="number" min="1" step="1" value="20" inputmode="numeric"><span>years</span></div></label>
+            <div class="calc-field">
+              <div class="calc-field-head">
+                <span>Interest calculation method</span>
+                <span class="calc-method-hint" id="emiMethodHint">Interest on remaining principal</span>
+              </div>
+              <div class="calc-method-tabs" role="tablist" aria-label="Interest calculation method">
+                <button type="button" class="goal-filter-tab active" data-emi-method="reducing" aria-selected="true">Reducing balance</button>
+                <button type="button" class="goal-filter-tab" data-emi-method="flat" aria-selected="false">Flat rate</button>
+              </div>
+            </div>
+            <label class="calc-field">
+              <span>Loan amount</span>
+              <div class="amount-input"><span>Nrs</span><input id="loanAmount" type="number" min="0" step="1000" value="2500000" inputmode="decimal"></div>
+              <input id="loanAmountSlider" class="calc-slider" type="range" min="50000" max="10000000" step="50000" value="2500000" aria-label="Loan amount slider">
+            </label>
+            <div class="calc-fields-row">
+              <label class="calc-field">
+                <span>Annual interest rate</span>
+                <div class="suffix-input"><input id="loanRate" type="number" min="0" step="0.1" value="9.5" inputmode="decimal"><span>%</span></div>
+                <input id="loanRateSlider" class="calc-slider" type="range" min="1" max="25" step="0.1" value="9.5" aria-label="Interest rate slider">
+              </label>
+              <div class="calc-field">
+                <div class="calc-field-head">
+                  <span>Loan term</span>
+                  <div class="calc-presets" data-target="loanYears" data-unit-target="loanTermUnit">
+                    <button type="button" class="calc-preset-btn" data-value="5">5y</button>
+                    <button type="button" class="calc-preset-btn" data-value="10">10y</button>
+                    <button type="button" class="calc-preset-btn" data-value="20">20y</button>
+                  </div>
+                </div>
+                <div class="calc-term-wrap">
+                  <input id="loanYears" class="input" type="number" min="1" step="1" value="20" inputmode="numeric" aria-label="Loan duration">
+                  <select id="loanTermUnit" class="select-control" aria-label="Loan term unit"><option value="years" selected>Years</option><option value="months">Months</option></select>
+                </div>
+              </div>
+            </div>
+            <label class="calc-field">
+              <span>Extra monthly prepayment <small>(optional)</small></span>
+              <div class="amount-input"><span>Nrs</span><input id="loanExtraMonthly" type="number" min="0" step="500" value="0" inputmode="decimal"></div>
+            </label>
           </div>
           <div class="calc-result"><div><span class="mini-label">ESTIMATED MONTHLY EMI</span><strong id="emiResult">Nrs 0.00</strong></div><div class="calc-breakdown"><span>Total interest <strong id="emiInterest">Nrs 0.00</strong></span><span>Total repayment <strong id="emiTotal">Nrs 0.00</strong></span></div></div>
-          <p class="calc-note">Estimate only. Your lender may calculate fees and terms differently.</p>
+          <div class="calc-ratio-wrap">
+            <div class="calc-ratio-bar" aria-hidden="true"><div id="emiPrincipalBar" class="calc-ratio-primary" style="width:50%"></div><div id="emiInterestBar" class="calc-ratio-secondary" style="width:50%"></div></div>
+            <div class="calc-ratio-legend"><span><i class="legend-dot" style="background:var(--green)"></i>Principal <strong id="emiPrincipalPct">0%</strong></span><span><i class="legend-dot expense-legend"></i>Interest <strong id="emiInterestPct">0%</strong></span></div>
+          </div>
+          <div id="emiPrepayBanner" class="calc-prepay-banner" hidden></div>
+          <details class="calc-schedule" id="emiScheduleDetails">
+            <summary>Year-by-year amortization schedule <span>▾</span></summary>
+            <div class="calc-schedule-wrap">
+              <table><thead><tr><th>YEAR</th><th class="align-right">PRINCIPAL</th><th class="align-right">INTEREST</th><th class="align-right">BALANCE</th></tr></thead><tbody id="emiScheduleRows"></tbody></table>
+            </div>
+          </details>
+          <div class="calc-footer-row"><p class="calc-note">Estimate only. Lender fees and compounding terms may vary.</p><button type="button" class="calc-action-link calc-track-btn" id="trackLoanBtn">Track this loan →</button></div>
         </article>
 
+        <!-- 2. SIP Calculator -->
+        <article class="panel calculator-panel" id="sipCalculator">
+          <div class="panel-heading"><div><div class="eyebrow">INVEST REGULARLY</div><h2>SIP calculator</h2><p>Project monthly investments with optional annual step-up and inflation.</p></div><span class="round-icon green-icon">↗</span></div>
+          <div class="calculator-fields">
+            <label class="calc-field">
+              <span>Monthly investment</span>
+              <div class="amount-input"><span>Nrs</span><input id="sipMonthly" type="number" min="0" step="500" value="5000" inputmode="decimal"></div>
+              <input id="sipMonthlySlider" class="calc-slider" type="range" min="500" max="200000" step="500" value="5000" aria-label="Monthly investment slider">
+            </label>
+            <div class="calc-fields-row">
+              <label class="calc-field">
+                <span>Expected annual return</span>
+                <div class="suffix-input"><input id="sipRate" type="number" min="0" step="0.1" value="10" inputmode="decimal"><span>%</span></div>
+                <input id="sipRateSlider" class="calc-slider" type="range" min="1" max="25" step="0.5" value="10" aria-label="Expected return slider">
+              </label>
+              <div class="calc-field">
+                <div class="calc-field-head">
+                  <span>Investment period</span>
+                  <div class="calc-presets" data-target="sipYears">
+                    <button type="button" class="calc-preset-btn" data-value="5">5y</button>
+                    <button type="button" class="calc-preset-btn" data-value="10">10y</button>
+                    <button type="button" class="calc-preset-btn" data-value="20">20y</button>
+                  </div>
+                </div>
+                <div class="suffix-input"><input id="sipYears" type="number" min="0.5" step="0.5" value="10" inputmode="decimal"><span>years</span></div>
+              </div>
+            </div>
+            <div class="calc-fields-row">
+              <label class="calc-field"><span>Annual step-up <small>(optional)</small></span><div class="suffix-input"><input id="sipStepUp" type="number" min="0" max="50" step="1" value="0" inputmode="decimal"><span>% / yr</span></div></label>
+              <label class="calc-field"><span>Inflation rate <small>(optional)</small></span><div class="suffix-input"><input id="sipInflation" type="number" min="0" max="25" step="0.5" value="0" inputmode="decimal"><span>% / yr</span></div></label>
+            </div>
+          </div>
+          <div class="calc-result"><div><span class="mini-label">ESTIMATED SIP FUTURE VALUE</span><strong id="sipFutureValue">Nrs 0.00</strong></div><div class="calc-breakdown"><span>Amount invested <strong id="sipInvested">Nrs 0.00</strong></span><span>Estimated returns <strong id="sipReturns">Nrs 0.00</strong></span></div></div>
+          <div class="calc-ratio-wrap">
+            <div class="calc-ratio-bar" aria-hidden="true"><div id="sipInvestedBar" class="calc-ratio-primary" style="width:50%"></div><div id="sipReturnsBar" class="calc-ratio-secondary" style="width:50%"></div></div>
+            <div class="calc-ratio-legend"><span><i class="legend-dot" style="background:var(--green)"></i>Invested <strong id="sipInvestedPct">0%</strong></span><span><i class="legend-dot expense-legend"></i>Returns <strong id="sipReturnsPct">0%</strong></span></div>
+          </div>
+          <div id="sipInflationBanner" class="calc-prepay-banner" hidden></div>
+          <div class="calc-footer-row"><p class="calc-note">Assumes month-end contributions compounded monthly. Actual returns vary.</p><a class="calc-action-link" href="goals.html">Create savings goal →</a></div>
+        </article>
+
+        <!-- 3. Fixed Deposit / Lumpsum Compound Interest Calculator -->
+        <article class="panel calculator-panel" id="fdCalculator">
+          <div class="panel-heading"><div><div class="eyebrow">GROW A LUMPSUM</div><h2>Fixed deposit &amp; compound interest</h2><p>Calculate maturity value for FDs, bonds, or lumpsum deposits.</p></div><span class="round-icon green-icon">▣</span></div>
+          <div class="calculator-fields">
+            <label class="calc-field">
+              <span>Principal deposit</span>
+              <div class="amount-input"><span>Nrs</span><input id="fdPrincipal" type="number" min="0" step="1000" value="500000" inputmode="decimal"></div>
+              <input id="fdPrincipalSlider" class="calc-slider" type="range" min="10000" max="10000000" step="10000" value="500000" aria-label="Deposit amount slider">
+            </label>
+            <div class="calc-fields-row">
+              <label class="calc-field">
+                <span>Annual interest rate</span>
+                <div class="suffix-input"><input id="fdRate" type="number" min="0" step="0.1" value="7.5" inputmode="decimal"><span>%</span></div>
+                <input id="fdRateSlider" class="calc-slider" type="range" min="1" max="20" step="0.25" value="7.5" aria-label="FD interest rate slider">
+              </label>
+              <div class="calc-field">
+                <div class="calc-field-head"><span>Tenure</span></div>
+                <div class="calc-term-wrap">
+                  <input id="fdTerm" class="input" type="number" min="1" step="1" value="5" inputmode="numeric" aria-label="FD duration">
+                  <select id="fdTermUnit" class="select-control" aria-label="FD tenure unit"><option value="years" selected>Years</option><option value="months">Months</option></select>
+                </div>
+              </div>
+            </div>
+            <label class="calc-field">
+              <span>Compounding frequency</span>
+              <select id="fdCompounding" class="input">
+                <option value="12">Monthly (12× / year)</option>
+                <option value="4" selected>Quarterly (4× / year)</option>
+                <option value="2">Half-yearly (2× / year)</option>
+                <option value="1">Yearly (1× / year)</option>
+              </select>
+            </label>
+          </div>
+          <div class="calc-result"><div><span class="mini-label">ESTIMATED MATURITY VALUE</span><strong id="fdMaturity">Nrs 0.00</strong></div><div class="calc-breakdown"><span>Interest earned <strong id="fdInterest">Nrs 0.00</strong></span><span>Effective yield <strong id="fdApy">0.00%</strong></span></div></div>
+          <div class="calc-ratio-wrap">
+            <div class="calc-ratio-bar" aria-hidden="true"><div id="fdPrincipalBar" class="calc-ratio-primary" style="width:50%"></div><div id="fdInterestBar" class="calc-ratio-secondary" style="width:50%"></div></div>
+            <div class="calc-ratio-legend"><span><i class="legend-dot" style="background:var(--green)"></i>Principal <strong id="fdPrincipalPct">0%</strong></span><span><i class="legend-dot expense-legend"></i>Interest <strong id="fdInterestPct">0%</strong></span></div>
+          </div>
+          <p class="calc-note">Pre-tax estimate. Bank FD interest may be subject to withholding tax.</p>
+        </article>
+
+        <!-- 4. Goal / Reverse-SIP Calculator -->
+        <article class="panel calculator-panel" id="goalSipCalculator">
+          <div class="panel-heading"><div><div class="eyebrow">HIT A TARGET</div><h2>Goal savings planner</h2><p>Find out how much to save each month to reach a target amount.</p></div><span class="round-icon green-icon">◎</span></div>
+          <div class="calculator-fields">
+            <label class="calc-field">
+              <span>Target goal amount</span>
+              <div class="amount-input"><span>Nrs</span><input id="goalTargetAmt" type="number" min="0" step="10000" value="1500000" inputmode="decimal"></div>
+              <input id="goalTargetSlider" class="calc-slider" type="range" min="50000" max="20000000" step="50000" value="1500000" aria-label="Target goal slider">
+            </label>
+            <div class="calc-fields-row">
+              <label class="calc-field"><span>Current savings</span><div class="amount-input"><span>Nrs</span><input id="goalCurrentAmt" type="number" min="0" step="5000" value="150000" inputmode="decimal"></div></label>
+              <label class="calc-field"><span>Expected annual return</span><div class="suffix-input"><input id="goalReturnRate" type="number" min="0" step="0.5" value="8" inputmode="decimal"><span>%</span></div></label>
+            </div>
+            <label class="calc-field">
+              <div class="calc-field-head">
+                <span>Time horizon</span>
+                <div class="calc-presets" data-target="goalHorizonYears">
+                  <button type="button" class="calc-preset-btn" data-value="3">3y</button>
+                  <button type="button" class="calc-preset-btn" data-value="5">5y</button>
+                  <button type="button" class="calc-preset-btn" data-value="10">10y</button>
+                </div>
+              </div>
+              <div class="suffix-input"><input id="goalHorizonYears" type="number" min="0.5" step="0.5" value="5" inputmode="decimal"><span>years</span></div>
+              <input id="goalHorizonSlider" class="calc-slider" type="range" min="1" max="30" step="1" value="5" aria-label="Goal time horizon slider">
+            </label>
+          </div>
+          <div class="calc-result"><div><span class="mini-label">MONTHLY SAVINGS NEEDED</span><strong id="goalMonthlyNeeded">Nrs 0.00</strong></div><div class="calc-breakdown"><span>Total contributions <strong id="goalTotalContrib">Nrs 0.00</strong></span><span>Growth &amp; interest <strong id="goalGrowthAmt">Nrs 0.00</strong></span></div></div>
+          <div class="calc-footer-row"><p class="calc-note" id="goalPlannerNote">Includes compounding of your current savings toward the goal.</p><a class="calc-action-link" href="goals.html">Add to Financial plan →</a></div>
+        </article>
+
+        <!-- 5. CAGR Calculator -->
         <article class="panel calculator-panel" id="cagrCalculator">
           <div class="panel-heading"><div><div class="eyebrow">MEASURE PERFORMANCE</div><h2>CAGR calculator</h2><p>Find the annualized growth rate of an investment.</p></div><span class="round-icon savings-icon">↗</span></div>
           <div class="calculator-fields">
             <label class="calc-field"><span>Starting value</span><div class="amount-input"><span>Nrs</span><input id="cagrStart" type="number" min="0.01" step="1000" value="100000" inputmode="decimal"></div></label>
             <label class="calc-field"><span>Ending value</span><div class="amount-input"><span>Nrs</span><input id="cagrEnd" type="number" min="0" step="1000" value="215892" inputmode="decimal"></div></label>
-            <label class="calc-field"><span>Investment period</span><div class="suffix-input"><input id="cagrYears" type="number" min="0.01" step="0.5" value="10" inputmode="decimal"><span>years</span></div></label>
+            <label class="calc-field">
+              <span>Investment period</span>
+              <div class="suffix-input"><input id="cagrYears" type="number" min="0.1" step="0.5" value="10" inputmode="decimal"><span>years</span></div>
+              <input id="cagrYearsSlider" class="calc-slider" type="range" min="1" max="30" step="1" value="10" aria-label="CAGR period slider">
+            </label>
           </div>
           <div class="calc-result"><div><span class="mini-label">COMPOUND ANNUAL GROWTH RATE</span><strong id="cagrResult">0.00%</strong></div><div class="calc-breakdown"><span>Total growth <strong id="cagrGrowth">0.00%</strong></span><span>Value change <strong id="cagrChange">Nrs 0.00</strong></span></div></div>
-          <p class="calc-note">CAGR smooths growth into an annual rate. It does not show year-to-year fluctuations.</p>
+          <p class="calc-note">CAGR smooths growth into an annual rate. It does not show year-to-year volatility.</p>
         </article>
 
-        <article class="panel calculator-panel" id="sipCalculator">
-          <div class="panel-heading"><div><div class="eyebrow">INVEST REGULARLY</div><h2>SIP calculator</h2><p>Estimate the future value of monthly investments.</p></div><span class="round-icon green-icon">↗</span></div>
+        <!-- 6. Inflation & Purchasing Power Calculator -->
+        <article class="panel calculator-panel" id="inflationCalculator">
+          <div class="panel-heading"><div><div class="eyebrow">REAL VALUE</div><h2>Inflation &amp; purchasing power</h2><p>See how rising prices affect future costs or today’s savings.</p></div><span class="round-icon savings-icon">%</span></div>
           <div class="calculator-fields">
-            <label class="calc-field"><span>Monthly investment</span><div class="amount-input"><span>Nrs</span><input id="sipMonthly" type="number" min="0" step="500" value="5000" inputmode="decimal"></div></label>
-            <div class="calc-fields-row"><label class="calc-field"><span>Expected annual return</span><div class="suffix-input"><input id="sipRate" type="number" min="0" step="0.1" value="8" inputmode="decimal"><span>%</span></div></label><label class="calc-field"><span>Investment period</span><div class="suffix-input"><input id="sipYears" type="number" min="0.1" step="0.5" value="10" inputmode="decimal"><span>years</span></div></label></div>
+            <label class="calc-field">
+              <span>Calculation mode</span>
+              <select id="inflationMode" class="input">
+                <option value="futureCost" selected>Future cost of today’s expense</option>
+                <option value="presentValue">Today’s purchasing power of future money</option>
+              </select>
+            </label>
+            <label class="calc-field">
+              <span id="inflationAmountLabel">Amount today</span>
+              <div class="amount-input"><span>Nrs</span><input id="inflationAmount" type="number" min="0" step="1000" value="100000" inputmode="decimal"></div>
+            </label>
+            <div class="calc-fields-row">
+              <label class="calc-field">
+                <span>Annual inflation rate</span>
+                <div class="suffix-input"><input id="inflationRate" type="number" min="0" max="50" step="0.5" value="6" inputmode="decimal"><span>%</span></div>
+                <input id="inflationRateSlider" class="calc-slider" type="range" min="1" max="15" step="0.5" value="6" aria-label="Inflation rate slider">
+              </label>
+              <label class="calc-field">
+                <span>Time period</span>
+                <div class="suffix-input"><input id="inflationYears" type="number" min="1" step="1" value="10" inputmode="numeric"><span>years</span></div>
+                <input id="inflationYearsSlider" class="calc-slider" type="range" min="1" max="40" step="1" value="10" aria-label="Inflation period slider">
+              </label>
+            </div>
           </div>
-          <div class="calc-result"><div><span class="mini-label">ESTIMATED SIP FUTURE VALUE</span><strong id="sipFutureValue">Nrs 0.00</strong></div><div class="calc-breakdown"><span>Amount invested <strong id="sipInvested">Nrs 0.00</strong></span><span>Estimated returns <strong id="sipReturns">Nrs 0.00</strong></span></div></div>
-          <p class="calc-note">Assumes each monthly contribution is made at month end and returns compound monthly. Actual returns vary.</p>
+          <div class="calc-result"><div><span class="mini-label" id="inflationResultLabel">ESTIMATED FUTURE COST</span><strong id="inflationResult">Nrs 0.00</strong></div><div class="calc-breakdown"><span id="inflationDiffLabel">Price increase <strong id="inflationDiff">Nrs 0.00</strong></span><span>Cumulative change <strong id="inflationPct">0.0%</strong></span></div></div>
+          <p class="calc-note">Compounds annually at the chosen inflation rate to estimate real purchasing power.</p>
         </article>
       </section>
       <footer class="footer"><span>Made for a more mindful money life.</span><span>Folio <span class="brand-dot">●</span></span></footer>
     </main>
   </div>
   <dialog id="accountDialog" class="modal account-modal"><div class="modal-heading"><div><div class="eyebrow">YOUR WORKSPACE</div><h2>Switch account</h2><p class="account-modal-copy">Keep personal and family finances in separate profiles.</p></div><button type="button" class="close-btn" data-account-close aria-label="Close">×</button></div><div id="accountList" class="account-list"></div><form id="createAccountForm" class="create-account-form"><label class="field-label" for="newAccountName">Create another account</label><div class="create-account-row"><input class="input" id="newAccountName" maxlength="32" placeholder="e.g. Travel fund" required><button class="secondary-btn" type="submit">＋ Create</button></div></form><p class="account-local-note">Profiles are saved in this browser on this device.</p></dialog>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="supabase-storage.js"></script><script src="account-data.js"></script><script src="recurring-scheduler.js"></script>
-  <script src="reminder-scheduler.js"></script>
-  <script src="calculators.js"></script>
-  <script src="account-switcher.js"></script>
-  <script src="navigation-motion.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="supabase-storage.js?v=20261202-v5"></script><script src="account-data.js?v=20261202-v5"></script><script src="recurring-scheduler.js?v=20261202-v5"></script>
+  <script src="reminder-scheduler.js?v=20261202-v5"></script>
+  <script src="calculators.js?v=20261202-emi-methods-v2"></script>
+  <script src="account-switcher.js?v=20261202-v5"></script>
+  <script src="navigation-motion.js?v=20261202-v5"></script>
 </body>
 </html>
